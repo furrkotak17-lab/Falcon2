@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little Story ❤️</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #f8c9d7;
+  font-family: Georgia, serif;
+}
+
+.book {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  perspective: 1400px;
+  overflow: hidden;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f8c9d7;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition: transform 650ms ease, opacity 650ms ease;
+}
+
+.first-page {
+  z-index: 2;
+  background: white;
+}
+
+.first-page img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.second-page {
+  z-index: 1;
+  background: #f8c9d7;
+}
+
+.turn {
+  transform: rotateY(-105deg);
+  opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    transition: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="book" id="book">
+
+  <!-- SECOND PAGE -->
+  <div class="page second-page" id="secondPage">
+  </div>
+
+  <!-- FIRST PAGE -->
+  <div class="page first-page" id="firstPage">
+    <img src="assets/first-page.jpg"
+         alt="Our Valentine's first page">
+  </div>
+
+</div>
+
+<script>
+const firstPage = document.getElementById("firstPage");
+const book = document.getElementById("book");
+
+let currentPage = 0;
+let startX = 0;
+let startY = 0;
+
+function nextPage() {
+  if (currentPage === 0) {
+    firstPage.classList.add("turn");
+    currentPage = 1;
+  }
+}
+
+function previousPage() {
+  if (currentPage === 1) {
+    firstPage.classList.remove("turn");
+    currentPage = 0;
+  }
+}
+
+// Mobile swipe
+book.addEventListener("touchstart", (e) => {
+  startX = e.changedTouches[0].clientX;
+  startY = e.changedTouches[0].clientY;
+}, { passive: true });
+
+book.addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - startX;
+  const dy = e.changedTouches[0].clientY - startY;
+
+  if (Math.abs(dx) > 45 &&
+      Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) nextPage();
+    else previousPage();
+  }
+}, { passive: true });
+
+// Desktop keyboard
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") nextPage();
+  if (e.key === "ArrowLeft") previousPage();
+});
+</script>
+
+</body>
+</html>
