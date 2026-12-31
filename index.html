@@ -1,140 +1,121 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Our Little Story ❤️</title>
-
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
+:root { --pink: #f8c9d7; --paper: #fde4ec; --ink: #6b2440; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--pink); color: var(--ink); font-family: Georgia, serif;
+  display: flex; flex-direction: column; align-items: center;
   padding: 0;
 }
-
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-body {
-  background: #f8c9d7;
-  font-family: Georgia, serif;
-}
-
-.book {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  perspective: 1400px;
-  overflow: hidden;
-}
-
+.book { flex: 1; width: 100%; position: relative; perspective: 1600px; touch-action: none; }
 .page {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #f8c9d7;
-  transform-origin: left center;
-  backface-visibility: hidden;
-  transition: transform 650ms ease, opacity 650ms ease;
+  position: absolute; inset: 0; background: var(--paper); padding: 24px;
+  box-shadow: 0 0 30px rgba(107, 36, 64, .2);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px;
+  text-align: center; transform-origin: left center; backface-visibility: hidden;
+  transition: transform .7s ease, visibility .7s;
 }
-
-.first-page {
-  z-index: 2;
-  background: white;
+.page.turned { transform: rotateY(-120deg); visibility: hidden; }
+.cover {
+  /* looks in the assets folder and next to this file */
+  background: var(--pink) url("assets/IMG-20261231-WA0005.jpg") center / cover no-repeat;
+  background-image: url("assets/IMG-20261231-WA0005.jpg"), url("IMG-20261231-WA0005.jpg");
 }
-
-.first-page img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
+h1 { font-size: 2rem; font-weight: normal; font-style: italic; }
+p { font-size: 1.15rem; line-height: 1.7; }
+nav { display: flex; align-items: center; gap: 24px; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); }
+button {
+  font: inherit; color: var(--paper); background: var(--ink);
+  border: 0; border-radius: 30px; padding: 10px 22px;
 }
-
-.second-page {
-  z-index: 1;
-  background: #f8c9d7;
-}
-
-.turn {
-  transform: rotateY(-105deg);
-  opacity: 0.25;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page {
-    transition: none;
-  }
-}
+button:disabled { opacity: .3; }
+@media (prefers-reduced-motion: reduce) { .page { transition: none; } }
 </style>
 </head>
-
 <body>
 
-<div class="book" id="book">
+<main class="book" id="book">
+  <section class="page cover" aria-label="Our photo"></section>
+  <section class="page">
+    <h1>How it began</h1>
+    <p>Write about the day you met.</p>
+  </section>
+  <section class="page">
+    <h1>My favourite memory</h1>
+    <p>Write your favourite moment together.</p>
+  </section>
+  <section class="page">
+    <h1>And there’s more to come</h1>
+    <p>Write your message here ❤️</p>
+  </section>
+</main>
 
-  <!-- SECOND PAGE -->
-  <div class="page second-page" id="secondPage">
-  </div>
-
-  <!-- FIRST PAGE -->
-  <div class="page first-page" id="firstPage">
-    <img src="assets/IMG-20261231-WA0005.jpg"
-         
-  </div>
-
-</div>
+<nav>
+  <button id="back">Back</button>
+  <span id="count"></span>
+  <button id="next">Next</button>
+</nav>
 
 <script>
-const firstPage = document.getElementById("firstPage");
+const pages = [...document.querySelectorAll(".page")];
 const book = document.getElementById("book");
+const back = document.getElementById("back");
+const next = document.getElementById("next");
+let current = 0, startX = 0;
 
-let currentPage = 0;
-let startX = 0;
-let startY = 0;
-
-function nextPage() {
-  if (currentPage === 0) {
-    firstPage.classList.add("turn");
-    currentPage = 1;
-  }
+function show(n) {
+  current = Math.max(0, Math.min(n, pages.length - 1));
+  pages.forEach((page, i) => {
+    page.style.zIndex = pages.length - i;
+    page.classList.toggle("turned", i < current);
+  });
+  back.disabled = current === 0;
+  next.disabled = current === pages.length - 1;
+  document.getElementById("count").textContent = `${current + 1} / ${pages.length}`;
 }
 
-function previousPage() {
-  if (currentPage === 1) {
-    firstPage.classList.remove("turn");
-    currentPage = 0;
-  }
-}
+back.onclick = () => show(current - 1);
+next.onclick = () => show(current + 1);
+let dragging = null;
 
-// Mobile swipe
-book.addEventListener("touchstart", (e) => {
-  startX = e.changedTouches[0].clientX;
-  startY = e.changedTouches[0].clientY;
-}, { passive: true });
-
-book.addEventListener("touchend", (e) => {
-  const dx = e.changedTouches[0].clientX - startX;
-  const dy = e.changedTouches[0].clientY - startY;
-
-  if (Math.abs(dx) > 45 &&
-      Math.abs(dx) > Math.abs(dy) * 1.2) {
-    if (dx < 0) nextPage();
-    else previousPage();
-  }
-}, { passive: true });
-
-// Desktop keyboard
-document.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight") nextPage();
-  if (e.key === "ArrowLeft") previousPage();
+book.addEventListener("pointerdown", e => {
+  startX = e.clientX;
+  book.setPointerCapture(e.pointerId);
 });
-</script>
 
+// The page follows your finger
+book.addEventListener("pointermove", e => {
+  if (!book.hasPointerCapture(e.pointerId)) return;
+  const dx = e.clientX - startX;
+  if (dx >= 0 || current === pages.length - 1) return;
+  dragging = pages[current];
+  dragging.style.transition = "none";
+  dragging.style.transform = `rotateY(${Math.max(-120, dx / book.clientWidth * 150)}deg)`;
+});
+
+function release(e) {
+  if (dragging) {
+    dragging.style.transition = "";
+    dragging.style.transform = "";
+    dragging = null;
+  }
+  const dx = e.clientX - startX;
+  if (e.type === "pointerup" && Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
+}
+book.addEventListener("pointerup", release);
+book.addEventListener("pointercancel", release);
+book.addEventListener("dragstart", e => e.preventDefault());
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") show(current + 1);
+  if (e.key === "ArrowLeft") show(current - 1);
+});
+show(0);
+</script>
 </body>
 </html>
